@@ -1,0 +1,66 @@
+/* All atmospheric layers are decorative and never participate in hit testing. */
+body{isolation:isolate}
+#app{position:relative;z-index:1}
+.ambient-scene,.interaction-particles,.magic-cursor{position:fixed;pointer-events:none!important;user-select:none}
+.ambient-scene{inset:0;z-index:0;overflow:hidden;contain:strict}
+.ambient-scene[hidden],.interaction-particles[hidden]{display:none}
+.ambient-nebula{position:absolute;inset:-12%;background:radial-gradient(ellipse at 82% 20%,#e3592511 0%,transparent 43%),radial-gradient(ellipse at 9% 77%,#d6a75f0c 0%,transparent 42%);animation:nebula-drift 22s ease-in-out infinite alternate;will-change:transform}
+.ambient-particles,.interaction-particles{inset:0;width:100%;height:100%;display:block}
+.ambient-particles{position:absolute;opacity:.9}
+.interaction-particles{z-index:45;contain:strict}
+.magic-cursor{top:0;left:0;width:0;height:0;z-index:46;opacity:0;transition:opacity .25s}
+.magic-cursor[data-visible]{opacity:1}
+.magic-cursor i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border:1px solid #efb98150;border-radius:50%;transition:width .2s,height .2s,left .2s,top .2s,border-color .2s,background .2s}
+.magic-cursor b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;background:#ffd7a131;rotate:45deg;box-shadow:0 0 14px 4px #ffa8791a}
+.magic-cursor[data-interactive] i{width:45px;height:45px;left:-22.5px;top:-22.5px;border-color:#ffab6470;background:#ffb88006}
+.effects-paused .ambient-nebula,.effects-paused .magic-circle{animation-play-state:paused}
+
+/* Reveal group containers, not sticky navigation or individual focus targets. */
+.effects-enabled [data-reveal]{transition:opacity .7s ease,translate .7s cubic-bezier(.2,.7,.2,1)}
+.effects-enabled [data-reveal]:not([data-revealed]){opacity:0;translate:0 18px}
+.effects-enabled [data-reveal]:focus-within{opacity:1;translate:none}
+.effects-enabled .project-grid[data-revealed] .project-card:nth-child(2){animation:card-arrive .65s .07s both}
+.effects-enabled .project-grid[data-revealed] .project-card:nth-child(3){animation:card-arrive .65s .14s both}
+
+/* Warm highlights tie pointer feedback to the same crimson-and-gold palette. */
+.project-card,.anime-card,.lab-panel{position:relative}
+.project-card{isolation:isolate}
+.project-card::after,.lab-panel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(350px circle at var(--hover-x,50%) var(--hover-y,50%),#ffce8912,transparent 70%);box-shadow:inset 0 0 0 1px #f0c79726;transition:opacity .3s}
+.anime-poster::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(220px circle at var(--hover-x,50%) var(--hover-y,50%),#ffe9c130,transparent 70%),linear-gradient(115deg,transparent 28%,#fff3d914 43%,transparent 56%);transition:opacity .3s}
+.hero-art::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(160px circle at var(--hover-x,50%) var(--hover-y,50%),#ffd59912,transparent 75%);transition:opacity .35s}
+.effects-enabled :is(.project-card,.lab-panel)[data-magic-hover]::after,.effects-enabled .anime-card[data-magic-hover] .anime-poster::before,.effects-enabled .hero-art[data-magic-hover]::before{opacity:1}
+:is(.project-card,.lab-panel):focus-within::after,.anime-card:focus-visible .anime-poster::before{opacity:1}
+.project-card:focus-within,.anime-card:focus-visible .anime-poster{border-color:#af9773}
+
+@media(hover:hover) and (pointer:fine){
+  .effects-enabled :is(.project-card,.anime-card){transform:perspective(1000px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .35s cubic-bezier(.2,.75,.25,1),border-color .25s,box-shadow .3s}
+  .effects-enabled :is(.project-card,.anime-card)[data-magic-hover]{transition-duration:.13s,.25s,.3s;will-change:transform}
+  .effects-enabled .project-card[data-magic-hover]{border-color:#ad876c;box-shadow:0 15px 35px -24px #ff704d58}
+  .effects-enabled .anime-card[data-magic-hover] .anime-poster{border-color:#dab99188;box-shadow:0 10px 30px -18px #ff815557}
+  .effects-enabled .hero-art .megumin{translate:var(--parallax-x,0px) var(--parallax-y,0px);transition:translate .4s ease-out}
+  .effects-enabled .hero-art[data-magic-hover] .magic-circle{opacity:.62;transition:opacity .4s}
+  .effects-enabled :is(.hero-buttons .button,.social-links button){translate:var(--magnet-x,0px) var(--magnet-y,0px);transition:translate .25s ease-out,transform .2s,border-color .2s,box-shadow .2s,background .2s}
+  .effects-enabled .button.primary:hover{box-shadow:0 0 24px #ff6b4c24}
+  .effects-enabled .explosion-button:hover{border-color:#ff8b6266;box-shadow:inset 0 0 25px #ff6b4c09,0 0 22px #ff6b4c12}
+  .effects-enabled .explosion-button:hover .icon{animation:bolt-breathe 1.8s ease-in-out infinite}
+  .effects-enabled :is(.text-button,.project-title,.social-links button) .icon:last-child{transition:translate .25s,color .25s}
+  .effects-enabled :is(.text-button,.project-title,.social-links button):hover .icon:last-child{translate:3px -1px;color:var(--accent)}
+  .desktop-nav a:not(.active)::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--accent);scale:0 1;transform-origin:left;transition:scale .25s}
+  .desktop-nav a:hover::after{scale:1 1}
+}
+@media(hover:none),(pointer:coarse){.magic-cursor{display:none}.ambient-particles{opacity:.7}}
+@media(max-width:640px){.ambient-nebula{animation-duration:30s}.magic-cursor{display:none}}
+@keyframes nebula-drift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-2%,0) scale(1.05)}}
+@keyframes card-arrive{from{opacity:.25;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes bolt-breathe{0%,100%{opacity:.65;filter:drop-shadow(0 0 0 transparent)}50%{opacity:1;filter:drop-shadow(0 0 5px #ff8354)}}
+
+/* Stop decoration, not just CSS animation: JS also cancels its RAF loop. */
+.reduce-motion .ambient-scene,.reduce-motion .interaction-particles,.reduce-motion .magic-cursor{display:none!important}
+.reduce-motion :is(.project-card,.anime-card){transform:none!important}
+.reduce-motion :is(.project-card,.anime-card,.hero-art .megumin,.hero-buttons .button,.social-links button,[data-reveal]){translate:none!important;opacity:1!important}
+.reduce-motion *::before,.reduce-motion *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  .ambient-scene,.interaction-particles,.magic-cursor{display:none!important}
+  :is(.project-card,.anime-card,.hero-art .megumin,.hero-buttons .button,.social-links button,[data-reveal]){translate:none!important;opacity:1!important}
+  .project-card,.anime-card{transform:none!important}
+}

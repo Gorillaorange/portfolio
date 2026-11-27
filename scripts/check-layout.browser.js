@@ -1,0 +1,5 @@
+JSON.stringify((() => {
+ const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y+scrollY),width:Math.round(r.width),height:Math.round(r.height)}};
+ const outside=[...document.querySelectorAll('main h1,main h2,main h3,.button,.anime-card,.hero-art,.project-card,.lab-panel,.filter-tabs,.header-inner')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.left<-.5||r.right>innerWidth+.5)}).map(el=>({tag:el.tagName,class:el.className,text:el.textContent.slice(0,45)}));
+ return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,overflow:outside,hero:rect('.hero'),heading:rect('#hero-title'),art:rect('.hero-art'),project:rect('.project-grid'),anime:rect('.anime-grid'),font:getComputedStyle(document.querySelector('h1')).fontSize,projectColumns:getComputedStyle(document.querySelector('.project-grid')).gridTemplateColumns,animeColumns:getComputedStyle(document.querySelector('.anime-grid')).gridTemplateColumns,images:[...document.images].map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0,width:i.naturalWidth,height:i.naturalHeight}))};
+})())
