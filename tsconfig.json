@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    /* ---- 目标环境：浏览器 ---- */
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+
+    /* ---- 模块系统：交给 Vite 打包 ---- */
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    /* ---- JSX：React 17+ 新转换，无需每个文件 import React ---- */
+    "jsx": "react-jsx",
+
+    /* ---- 严格模式：这是给自己上的保险，而不是给编译器交差 ---- */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    /* ---- 跳过第三方库 .d.ts 的内部检查，显著加快类型体检速度 ---- */
+    "skipLibCheck": true
+  },
+  "include": ["src", "vite.config.ts"]
+}
