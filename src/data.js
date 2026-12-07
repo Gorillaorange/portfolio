@@ -1,8 +1,8 @@
 export const profile = {
-  name: '未命名魔法使',
+  name: '胡星宇',
   // 设置昵称和真实链接后，对应按钮会自动启用。未填写时展示诚实的待补充状态。
-  github: '',
-  email: '',
+  github: 'https://github.com/Gorillaorange',
+  email: '2273382844@qq.com',
   bilibili: '',
 };
 

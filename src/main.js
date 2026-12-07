@@ -4,7 +4,10 @@ import { profile, anime, categories, recipes } from './data.js';
 import { escapeHTML as esc, filterAnime, loadNotes } from './utils.js';
 import { icon, magicCircle } from './graphics.js';
 
-const poster = item => `/art/${item.art}.${item.art === 'railgun' ? 'svg' : 'webp'}`;
+// import.meta.env.BASE_URL 来自 vite.config.ts 的 base（当前为 './'）。
+// 用它拼前缀，站点部署到 /portfolio/ 这类子路径时图片才不会 404。
+const assetsBase = `${import.meta.env.BASE_URL}art/`;
+const poster = item => `${assetsBase}${item.art}.${item.art === 'railgun' ? 'svg' : 'webp'}`;
 const $ = (selector, root = document) => root.querySelector(selector);
 let activeCategory = '全部';
 let animeQuery = '';
@@ -40,7 +43,7 @@ $('#app').innerHTML = `
       <div class="art-word" aria-hidden="true">EXPLO<br>SION<span>!</span></div>
       ${magicCircle()}
       <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-      <img class="megumin" src="/art/megumin.png" width="367" height="669" alt="惠惠，身穿红色魔法师服、戴着标志性的魔法帽" fetchpriority="high" />
+      <img class="megumin" src="${assetsBase}megumin.png" width="367" height="669" alt="惠惠，身穿红色魔法师服、戴着标志性的魔法帽" fetchpriority="high" />
       <span class="art-spark spark-one" aria-hidden="true">✦</span><span class="art-spark spark-two" aria-hidden="true">+</span><span class="art-spark spark-three" aria-hidden="true">✧</span>
       <div class="character-stamp"><span class="stamp-star">✦</span><span>ONE SPELL.<br>ALL MY HEART.</span></div>
       <div class="character-label"><span class="mono">MY ALL-TIME FAVORITE</span><strong>めぐみん <span>惠惠</span></strong><small>「爆裂魔法こそが、我がロマン！」</small></div>
@@ -71,7 +74,7 @@ $('#app').innerHTML = `
     <div class="anime-footer"><span class="mono">A FEW WORLDS FROM MY UNIVERSE.</span><span>不按评分排列，只为热爱收藏。 ${icon('spark')}</span></div>
   </section>
 
-  <section class="about-section container" id="about" aria-labelledby="about-title"><div class="about-decoration" aria-hidden="true">*</div><div class="about-copy"><span class="eyebrow">BEHIND THE SCREEN</span><h2 id="about-title">不只有一种身份，<br>也不只热爱一个世界。</h2><p>开发者、AI 重度爱好者、异世界常驻旅客。<br>认真写代码，也认真喜欢那些看似「没什么用」的东西。</p><div class="about-tags"><span>✦ 异世界浓度偏高</span><span>⌘ 好奇心常驻</span><span>ϟ 惠惠本命</span></div></div><div class="contact-area"><span class="mono">LET'S CONNECT</span><h3>遇见同频的人<span class="accent">↗</span></h3><p>聊代码，聊 AI，或者推荐下一部番。</p><div class="social-links"><button data-contact="github">${icon('github')} GitHub ${icon('upRight')}</button><button data-contact="email">${icon('mail')} Email ${icon('upRight')}</button></div><small>个人昵称与联系方式，待主人补完。</small></div></section>
+  <section class="about-section container" id="about" aria-labelledby="about-title"><div class="about-decoration" aria-hidden="true">*</div><div class="about-copy"><span class="eyebrow">BEHIND THE SCREEN</span><h2 id="about-title">不只有一种身份，<br>也不只热爱一个世界。</h2><p>开发者、AI 重度爱好者、异世界常驻旅客。<br>认真写代码，也认真喜欢那些看似「没什么用」的东西。</p><div class="about-tags"><span>✦ 异世界浓度偏高</span><span>⌘ 好奇心常驻</span><span>ϟ 惠惠本命</span></div></div><div class="contact-area"><span class="mono">LET'S CONNECT</span><h3>遇见同频的人<span class="accent">↗</span></h3><p>聊代码，聊 AI，或者推荐下一部番。</p><div class="social-links"><button data-contact="github">${icon('github')} GitHub ${icon('upRight')}</button><button data-contact="email">${icon('mail')} Email ${icon('upRight')}</button></div><small>上海 · AI 应用开发 / FDE · 欢迎交流。</small></div></section>
 </main>
 <footer class="site-footer container"><a class="footer-brand" href="#home">${icon('bolt')} EXPLOSION LAB</a><span>BUILT WITH CURIOSITY, CODE & A LITTLE MAGIC.</span><a href="#home" class="back-top" aria-label="返回顶部">BACK TO TOP ↑</a><div class="footer-bottom"><span>© ${new Date().getFullYear()} · ${esc(profile.name)}</span><button class="credits-button" data-credits>非官方爱好者站点 · 图像来源</button><span class="footer-signoff">「今日も、いい爆裂日和。」</span></div></footer>
 <dialog id="detail-dialog" class="detail-dialog"><button class="dialog-close icon-button" aria-label="关闭弹窗">${icon('close')}</button><div id="dialog-content"></div></dialog>
@@ -239,7 +242,7 @@ for(const button of document.querySelectorAll('[data-contact]'))button.addEventL
   if(value){if(key==='email'){location.href=`mailto:${value}`;}else{try{const url=new URL(value);if(url.protocol==='https:')window.open(url.href,'_blank','noopener,noreferrer');else notify('请配置有效的 HTTPS 链接。');}catch{notify('联系方式配置格式不正确。');}}}
   else openDialog(`<div class="generic-dialog"><span class="eyebrow">CONNECTION / TO BE CONTINUED</span><h2>这个连接，等待补完。</h2><p>主人还没有填写 ${key==='github'?'GitHub 地址':'电子邮箱'}。这里不会把你带到一个虚构的账号。</p><p class="dialog-description">网站维护者可以在 <code>src/data.js</code> 的 <code>profile</code> 中填写真实信息。</p></div>`);
 });
-$('[data-credits]').addEventListener('click',()=>openDialog(`<div class="generic-dialog"><span class="eyebrow">ARTWORK & CREDITS</span><h2>因热爱而相遇。</h2><p>这是非官方个人爱好者网站，与动画制作方无关联。</p><ul><li>惠惠角色图来自《为美好的世界献上祝福！3》官方角色页面。</li><li>番剧宣传海报来自 MyAnimeList，经 Jikan 查询作品信息。</li><li>超电磁炮使用本项目绘制的电光与学园都市概念封面。</li><li>角色和宣传图像版权归各自权利人，公开部署前请确认许可。</li></ul><a class="text-button" href="/ASSET-CREDITS.md" target="_blank" rel="noopener noreferrer">查看完整素材来源 ${icon('upRight')}</a></div>`));
+$('[data-credits]').addEventListener('click',()=>openDialog(`<div class="generic-dialog"><span class="eyebrow">ARTWORK & CREDITS</span><h2>因热爱而相遇。</h2><p>这是非官方个人爱好者网站，与动画制作方无关联。</p><ul><li>惠惠角色图来自《为美好的世界献上祝福！3》官方角色页面。</li><li>番剧宣传海报来自 MyAnimeList，经 Jikan 查询作品信息。</li><li>超电磁炮使用本项目绘制的电光与学园都市概念封面。</li><li>角色和宣传图像版权归各自权利人，公开部署前请确认许可。</li></ul><a class="text-button" href="./ASSET-CREDITS.md" target="_blank" rel="noopener noreferrer">查看完整素材来源 ${icon('upRight')}</a></div>`));
 renderAnime();renderRecipe();
 
 const effects = initEffects();
