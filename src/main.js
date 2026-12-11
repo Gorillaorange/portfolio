@@ -1,6 +1,6 @@
 import './style.css';
 import { initEffects } from './effects.js';
-import { profile, anime, categories, recipes } from './data.js';
+import { profile, anime, categories, recipes, projects } from './data.js';
 import { escapeHTML as esc, filterAnime, loadNotes } from './utils.js';
 import { icon, magicCircle } from './graphics.js';
 
@@ -54,10 +54,7 @@ $('#app').innerHTML = `
 
   <section class="section container" id="workshop" aria-labelledby="workshop-title">
     <div class="section-heading"><div><span class="eyebrow"><span class="section-number">01 /</span> THE DEVELOPER SIDE</span><h2 id="workshop-title">把想法，写成现实<span class="accent">.</span></h2></div><p>代码是另一种咏唱。<br>这里放那些真正动手做出来的东西。</p></div>
-    <div class="project-grid">
-      <article class="project-card project-featured"><div class="project-visual portal-visual"><span class="visual-top mono">PERSONAL SPACE / V.01</span><div class="mini-browser"><div class="browser-dots"><i></i><i></i><i></i><span>localhost:magic</span></div><div class="mini-browser-content"><span class="mini-code">&lt;hello world /&gt;</span><strong>CODE.<br>CAST.<br><em>REPEAT.</em></strong><div class="mini-star">✦</div></div></div><span class="visual-bottom mono">CREATED WITH CODE & A LITTLE MAGIC</span></div><div class="project-body"><div class="card-meta"><span class="live-label"><i></i> 已实现</span><span class="mono">001</span></div><button class="project-title" data-project="portal">Explosion Lab ${icon('upRight')}</button><p>就是你现在看到的这个小宇宙。<br>让二次元的浪漫，与开发者的理性共存。</p><div class="small-tags"><span>JavaScript</span><span>CSS</span><span>Vite</span></div></div></article>
-      <article class="project-card"><div class="project-visual notes-visual"><span class="visual-top mono">CAPTURE THE SPARK</span><div class="note-paper"><span class="mono">IDEA_001.md</span><p>如果，<br>把灵感变成<br><em>下一次创造。</em></p><div class="note-lines"></div><span class="paper-plus">+</span></div><span class="visual-bottom mono">LOCAL FIRST. ALWAYS YOURS.</span></div><div class="project-body"><div class="card-meta"><span class="live-label"><i></i> 本地小工具</span><span class="mono">002</span></div><button class="project-title" data-open-notes>灵感收集器 ${icon('upRight')}</button><p>先记下来，再让它发生。<br>一个只保存在当前浏览器里的灵感角落。</p><div class="small-tags"><span>Local-first</span><span>Idea Notes</span></div></div></article>
-      <article class="project-card"><div class="project-visual universe-visual"><span class="visual-top mono">ANOTHER WORLD IS CALLING</span><div class="universe-orbit"><span class="orbit-core">✦</span><i class="planet p1"></i><i class="planet p2"></i><i class="planet p3"></i></div><span class="universe-type">PARALLEL<br><em>WORLDS.</em></span><span class="visual-bottom mono">AN ARCHIVE OF THINGS I LOVE</span></div><div class="project-body"><div class="card-meta"><span class="live-label"><i></i> 持续收录</span><span class="mono">003</span></div><a class="project-title" href="#anime">次元收藏档案 ${icon('upRight')}</a><p>用一个小小的档案，<br>存放那些不想告别的世界。</p><div class="small-tags"><span>Anime</span><span>Personal Archive</span></div></div></article>
+    <div class="project-grid" id="project-grid"></div>
     </div>
   </section>
 
@@ -105,6 +102,48 @@ for (const dialog of document.querySelectorAll('dialog')) {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => lastFocusedElement?.focus({ preventScroll: true }));
+}
+
+// 状态 → 文案/颜色的唯一映射。新增状态只需要在这里加一行，
+// 渲染函数和详情弹窗都不用改——这是「单一数据源」的实际好处。
+const PROJECT_STATUS = {
+  live: { label: '已上线', note: 'LIVE', className: 'is-live' },
+  wip: { label: '开发中', note: 'IN PROGRESS', className: 'is-wip' },
+  idea: { label: '想法', note: 'IDEA', className: 'is-idea' },
+};
+
+function renderProjects() {
+  $('#project-grid').innerHTML = projects.map((project, index) => {
+    const state = PROJECT_STATUS[project.status] || PROJECT_STATUS.idea;
+    return `
+    <article class="project-card project-${state.className}" style="--card-order:${index}">
+      <div class="project-plate" aria-hidden="true">
+        <span class="plate-index mono">${String(index + 1).padStart(3, '0')}</span>
+        <span class="plate-icon">${icon(project.icon)}</span>
+        <span class="plate-note mono">${state.note}</span>
+      </div>
+      <div class="project-body">
+        <div class="card-meta">
+          <span class="live-label ${state.className}"><i></i>${state.label}</span>
+        </div>
+        <button class="project-title" type="button" data-project="${project.id}">${esc(project.title)} ${icon('upRight')}</button>
+        <p>${esc(project.subtitle)}</p>
+        <div class="small-tags">${project.tags.map(tag => `<span>${esc(tag)}</span>`).join('')}</div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function showProject(id) {
+  const project = projects.find(item => item.id === id);
+  if (!project) return;
+  const state = PROJECT_STATUS[project.status] || PROJECT_STATUS.idea;
+  openDialog(`<div class="generic-dialog">
+    <span class="eyebrow">PROJECT / ${state.note}</span>
+    <h2>${esc(project.title)}<span class="accent">.</span></h2>
+    <p class="project-status-line mono">${state.label} · ${project.tags.join(' / ')}</p>
+    <p>${esc(project.detail)}</p>
+  </div>`);
 }
 
 function renderAnime() {
@@ -194,7 +233,11 @@ function openNotes() {
   });
 }
 document.querySelectorAll('[data-open-notes]').forEach(button=>button.addEventListener('click',openNotes));
-$('[data-project="portal"]').addEventListener('click',()=>openDialog(`<div class="generic-dialog"><span class="eyebrow">PROJECT 001 / YOU ARE HERE</span><h2>Explosion Lab<span class="accent">.</span></h2><p>一个把开发者、AI 爱好者与二次元身份放在一起的个人门户。你正在访问的，就是这个项目本身。</p><ul><li>Vite + 原生 JavaScript / CSS，静态部署即可运行</li><li>可筛选、可搜索的私人番剧档案</li><li>本地灵感保存、导出与提示词配方复制</li><li>响应式布局、键盘导航与减少动态效果模式</li></ul><p class="dialog-description">没有虚构的项目数据，没有假装联网的 AI。更多真实作品，等待主人加入。</p></div>`));
+// 事件委托：一次监听覆盖所有卡片，包括未来从 data.js 新增的项目
+$('#project-grid').addEventListener('click', e => {
+  const card = e.target.closest('[data-project]');
+  if (card) showProject(card.dataset.project);
+});
 
 const destinations=[{title:'首页',subtitle:'代码与魔法之间',target:'#home'},{title:'开发工坊',subtitle:'项目与小工具',target:'#workshop'},{title:'AI 实验室',subtitle:'提示词配方工作台',target:'#ai-lab'},{title:'番剧宇宙',subtitle:'异世界 · 科幻 · 魔法',target:'#anime'},{title:'关于我',subtitle:'热爱与联系方式',target:'#about'},{title:'灵感收集器',subtitle:'记录与导出你的想法',action:'notes'}];
 function renderSearch(query='') {
@@ -243,7 +286,9 @@ for(const button of document.querySelectorAll('[data-contact]'))button.addEventL
   else openDialog(`<div class="generic-dialog"><span class="eyebrow">CONNECTION / TO BE CONTINUED</span><h2>这个连接，等待补完。</h2><p>主人还没有填写 ${key==='github'?'GitHub 地址':'电子邮箱'}。这里不会把你带到一个虚构的账号。</p><p class="dialog-description">网站维护者可以在 <code>src/data.js</code> 的 <code>profile</code> 中填写真实信息。</p></div>`);
 });
 $('[data-credits]').addEventListener('click',()=>openDialog(`<div class="generic-dialog"><span class="eyebrow">ARTWORK & CREDITS</span><h2>因热爱而相遇。</h2><p>这是非官方个人爱好者网站，与动画制作方无关联。</p><ul><li>惠惠角色图来自《为美好的世界献上祝福！3》官方角色页面。</li><li>番剧宣传海报来自 MyAnimeList，经 Jikan 查询作品信息。</li><li>超电磁炮使用本项目绘制的电光与学园都市概念封面。</li><li>角色和宣传图像版权归各自权利人，公开部署前请确认许可。</li></ul><a class="text-button" href="./ASSET-CREDITS.md" target="_blank" rel="noopener noreferrer">查看完整素材来源 ${icon('upRight')}</a></div>`));
-renderAnime();renderRecipe();
+renderAnime();
+renderRecipe();
+renderProjects();
 
 const effects = initEffects();
 if (import.meta.hot) import.meta.hot.dispose(() => effects.destroy());

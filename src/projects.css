@@ -1,0 +1,103 @@
+/* ── 项目卡片视觉层 ────────────────────────────────────────────────
+   设计意图：卡片上半部（project-plate）用纯 CSS 图形表达「这是什么状态」，
+   下半部（project-body）只放文字。状态色只影响角标与图形，不影响正文可读性。
+   三种状态：live（已上线，绿）/ wip（开发中，橙）/ idea（想法，灰紫）。 */
+
+.project-plate {
+  height: 168px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  /* 细网格底纹：只用来暗示「工程/工作台」，不抢注意力 */
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 状态色：用 CSS 变量统一控制，避免在多个选择器里重复写颜色 */
+.project-card { --state-color: var(--subtle); --state-bg: #1c1e19; }
+.project-is-live { --state-color: var(--green); --state-bg: #20261c; }
+.project-is-wip  { --state-color: var(--accent); --state-bg: #261d18; }
+.project-is-idea { --state-color: #a99ac4; --state-bg: #1f1c26; }
+
+.project-plate { background-color: var(--state-bg); }
+
+/* 中心图形：一个缓慢旋转的环。开发中比已上线转得快一点，暗示「还在动」 */
+.plate-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  color: var(--state-color);
+  z-index: 1;
+}
+.plate-icon .icon { width: 34px; height: 34px; }
+.plate-icon::before,
+.plate-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--state-color) 40%, transparent);
+  border-radius: 50%;
+}
+.plate-icon::after {
+  inset: 12px;
+  border-style: dashed;
+  animation: plate-spin 24s linear infinite;
+}
+.project-is-wip .plate-icon::after { animation-duration: 9s; }
+.project-is-idea .plate-icon::after { animation: none; opacity: .5; }
+
+@keyframes plate-spin { to { transform: rotate(360deg); } }
+
+/* 角标：编号在左上，状态代号在右下，模仿工程图纸的标注 */
+.plate-index,
+.plate-note {
+  position: absolute;
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  color: var(--state-color);
+  opacity: .75;
+}
+.plate-index { top: 14px; left: 16px; }
+.plate-note  { bottom: 13px; right: 16px; }
+
+/* 状态标签：圆点颜色跟随状态，比只换文字更易扫读 */
+.live-label.is-live i { background: var(--green); }
+.live-label.is-wip i  { background: var(--accent); animation: label-pulse 1.6s ease-in-out infinite; }
+.live-label.is-idea i { background: #a99ac4; }
+
+@keyframes label-pulse { 50% { opacity: .25; } }
+
+.project-status-line {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+/* 卡片整体：悬停时轻微抬起，与站点其它卡片保持同一套动效语言 */
+.project-card { transition: border-color .25s, transform .25s; }
+.project-card:hover { transform: translateY(-3px); }
+
+/* 尊重系统设置与站点自己的「安静模式」开关 */
+.reduce-motion .plate-icon::after,
+.reduce-motion .live-label.is-wip i { animation: none; }
+.reduce-motion .project-card:hover { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-icon::after,
+  .live-label.is-wip i { animation: none; }
+  .project-card:hover { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .project-plate { height: 132px; }
+  .plate-icon { width: 62px; height: 62px; }
+  .plate-icon .icon { width: 27px; height: 27px; }
+  .plate-index, .plate-note { font-size: 7px; }
+}
