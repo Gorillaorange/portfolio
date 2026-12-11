@@ -23,13 +23,13 @@ body{isolation:isolate}
 .effects-enabled .project-grid[data-revealed] .project-card:nth-child(3){animation:card-arrive .65s .14s both}
 
 /* Warm highlights tie pointer feedback to the same crimson-and-gold palette. */
-.project-card,.anime-card,.lab-panel{position:relative}
+.project-card,.anime-card{position:relative}
 .project-card{isolation:isolate}
-.project-card::after,.lab-panel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(350px circle at var(--hover-x,50%) var(--hover-y,50%),#ffce8912,transparent 70%);box-shadow:inset 0 0 0 1px #f0c79726;transition:opacity .3s}
+.project-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(350px circle at var(--hover-x,50%) var(--hover-y,50%),#ffce8912,transparent 70%);box-shadow:inset 0 0 0 1px #f0c79726;transition:opacity .3s}
 .anime-poster::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(220px circle at var(--hover-x,50%) var(--hover-y,50%),#ffe9c130,transparent 70%),linear-gradient(115deg,transparent 28%,#fff3d914 43%,transparent 56%);transition:opacity .3s}
 .hero-art::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(160px circle at var(--hover-x,50%) var(--hover-y,50%),#ffd59912,transparent 75%);transition:opacity .35s}
-.effects-enabled :is(.project-card,.lab-panel)[data-magic-hover]::after,.effects-enabled .anime-card[data-magic-hover] .anime-poster::before,.effects-enabled .hero-art[data-magic-hover]::before{opacity:1}
-:is(.project-card,.lab-panel):focus-within::after,.anime-card:focus-visible .anime-poster::before{opacity:1}
+.effects-enabled .project-card[data-magic-hover]::after,.effects-enabled .anime-card[data-magic-hover] .anime-poster::before,.effects-enabled .hero-art[data-magic-hover]::before{opacity:1}
+.project-card:focus-within::after,.anime-card:focus-visible .anime-poster::before{opacity:1}
 .project-card:focus-within,.anime-card:focus-visible .anime-poster{border-color:#af9773}
 
 @media(hover:hover) and (pointer:fine){

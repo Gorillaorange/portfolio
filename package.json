@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/*.test.js && node scripts/verify-projects-render.mjs"
+    "test": "node --test tests/*.test.js && node scripts/verify-projects-render.mjs && node scripts/check-anchors.mjs && node scripts/verify-notebook-render.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

@@ -101,3 +101,23 @@
   .plate-icon .icon { width: 27px; height: 27px; }
   .plate-index, .plate-note { font-size: 7px; }
 }
+
+/* ── 灵感收集器入口 ────────────────────────────────────────────────
+   原本挂在 AI 实验室板块里，该板块移除后需要一个新家。
+   放在项目区底部而不是作为第四张卡片：它是个工具，不是作品。 */
+.workshop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.workshop-foot p { font-size: 11px; line-height: 1.9; color: var(--muted); }
+.workshop-foot p span { display: block; color: var(--subtle); font-size: 10px; margin-top: 3px; }
+.workshop-foot .text-button { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .workshop-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
+}

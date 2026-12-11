@@ -1,6 +1,6 @@
 import './style.css';
 import { initEffects } from './effects.js';
-import { profile, anime, categories, recipes, projects } from './data.js';
+import { profile, anime, categories, projects, notebook } from './data.js';
 import { escapeHTML as esc, filterAnime, loadNotes } from './utils.js';
 import { icon, magicCircle } from './graphics.js';
 
@@ -11,7 +11,6 @@ const poster = item => `${assetsBase}${item.art}.${item.art === 'railgun' ? 'svg
 const $ = (selector, root = document) => root.querySelector(selector);
 let activeCategory = '全部';
 let animeQuery = '';
-let activeRecipe = recipes[0];
 let notes = [];
 let lastFocusedElement;
 let toastTimer;
@@ -22,10 +21,10 @@ $('#app').innerHTML = `
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="#home" aria-label="Explosion Lab 首页"><span class="brand-icon">${icon('bolt')}</span><span>EXPLOSION<span class="brand-dot">.</span><small>PERSONAL LAB / EST. 2026</small></span></a>
-    <nav class="desktop-nav" aria-label="主导航"><a class="active" href="#home">首页<span>01</span></a><a href="#workshop">开发工坊<span>02</span></a><a href="#ai-lab">AI 实验室<span>03</span></a><a href="#anime">番剧宇宙<span>04</span></a></nav>
+    <nav class="desktop-nav" aria-label="主导航"><a class="active" href="#home">首页<span>01</span></a><a href="#workshop">开发工坊<span>02</span></a><a href="#notebook">技术笔记<span>03</span></a><a href="#anime">番剧宇宙<span>04</span></a></nav>
     <div class="header-actions"><button class="search-trigger icon-button" aria-label="搜索网站，快捷键 Control K">${icon('search')}<kbd>⌘ K</kbd></button><button class="icon-button motion-toggle" aria-label="减少动态效果" aria-pressed="false">${icon('moon')}</button><button class="icon-button menu-toggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav">${icon('menu')}</button></div>
   </div>
-  <nav id="mobile-nav" class="mobile-nav" aria-label="移动导航" hidden><a href="#home">首页</a><a href="#workshop">开发工坊</a><a href="#ai-lab">AI 实验室</a><a href="#anime">番剧宇宙</a><a href="#about">关于我</a></nav>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="移动导航" hidden><a href="#home">首页</a><a href="#workshop">开发工坊</a><a href="#notebook">技术笔记</a><a href="#anime">番剧宇宙</a><a href="#about">关于我</a></nav>
 </header>
 <main id="main">
   <section class="hero container" id="home" aria-labelledby="hero-title">
@@ -50,17 +49,29 @@ $('#app').innerHTML = `
       <span class="art-coordinate mono">35° / CRIMSON MAGIC</span>
     </div>
   </section>
-  <div class="interest-strip"><div class="container strip-content"><span><b>01</b> BUILD WITH CURIOSITY</span><i>✦</i><span><b>02</b> THINK BEYOND THE PROMPT</span><i>✦</i><span><b>03</b> LIVE IN MORE THAN ONE WORLD</span><i>✦</i></div></div>
+  <div class="interest-strip"><div class="container strip-content"><span><b>01</b> BUILD WITH CURIOSITY</span><i>✦</i><span><b>02</b> WRITE WHAT I LEARNED</span><i>✦</i><span><b>03</b> LIVE IN MORE THAN ONE WORLD</span><i>✦</i></div></div>
 
   <section class="section container" id="workshop" aria-labelledby="workshop-title">
     <div class="section-heading"><div><span class="eyebrow"><span class="section-number">01 /</span> THE DEVELOPER SIDE</span><h2 id="workshop-title">把想法，写成现实<span class="accent">.</span></h2></div><p>代码是另一种咏唱。<br>这里放那些真正动手做出来的东西。</p></div>
     <div class="project-grid" id="project-grid"></div>
+    <div class="workshop-foot">
+      <p>想法不一定要马上变成项目。<span>先记下来，等它长成值得动手的东西。</span></p>
+      <button class="text-button" data-open-notes>打开灵感收集器 ${icon('arrow')}</button>
     </div>
   </section>
 
-  <section class="section container" id="ai-lab" aria-labelledby="ai-title">
-    <div class="section-heading"><div><span class="eyebrow"><span class="section-number">02 /</span> THE INFINITE SANDBOX</span><h2 id="ai-title">保持好奇，不止于 Prompt<span class="accent">.</span></h2></div><span class="section-note mono"><span class="status-dot"></span> HUMAN CURIOSITY × ARTIFICIAL INTELLIGENCE</span></div>
-    <div class="lab-panel"><div class="lab-intro"><div class="lab-symbol">${icon('spark')}</div><h3>AI 不是终点，<br>是新的起点。</h3><p>把重复交给工具，把判断留给自己。<br>在这里，试验比完美更重要。</p><button class="text-button" data-open-notes>记下一个新想法 ${icon('arrow')}</button></div><div class="recipe-area"><div class="recipe-tabs" role="tablist" aria-label="AI 提示词配方">${recipes.map((r,i)=>`<button role="tab" id="tab-${r.id}" aria-controls="recipe-content" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}" data-recipe="${r.id}">${r.label}</button>`).join('')}</div><div id="recipe-content" role="tabpanel" aria-labelledby="tab-build" tabindex="0"></div></div></div>
+
+
+
+  <section class="section notebook container" id="notebook" aria-labelledby="notebook-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="section-number">02 /</span> THE NOTEBOOK</span>
+        <h2 id="notebook-title">把踩过的坑，写成路标<span class="accent">.</span></h2>
+      </div>
+      <p>Agent 开发中的思路、跑通的闭环、<br>以及那些没跑通的尝试。</p>
+    </div>
+    <div class="notebook-list" id="notebook-list"></div>
   </section>
 
   <section class="section anime-section container" id="anime" aria-labelledby="anime-title">
@@ -146,6 +157,39 @@ function showProject(id) {
   </div>`);
 }
 
+// 技术笔记：kind 决定小标签，其余字段直接映射成列表行。
+// 目前没有独立文章页，点击只弹出一段说明——这是刻意的：
+// 宁可不装成有内容，也不要让访客点进一个空页面。
+const NOTE_KIND = {
+  essay: { label: '长文', mark: 'ESSAY' },
+  log: { label: '短记', mark: 'LOG' },
+  wip: { label: '进行中', mark: 'WIP' },
+};
+
+function renderNotes() {
+  const target = $('#notebook-list');
+  if (!target) return;
+  if (!notebook.length) {
+    target.innerHTML = '<p class="notebook-empty">还没有写下第一篇。等一个值得记录的坑。</p>';
+    return;
+  }
+  target.innerHTML = notebook
+    .map((note) => {
+      const kind = NOTE_KIND[note.kind] || NOTE_KIND.log;
+      return `
+    <article class="notebook-item">
+      <span class="note-mark mono">${kind.mark}</span>
+      <div class="note-body">
+        <div class="note-meta mono"><time>${esc(note.date)}</time><span>${kind.label}</span></div>
+        <h3>${esc(note.title)}</h3>
+        <p>${esc(note.summary)}</p>
+        <div class="small-tags">${note.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+      </div>
+    </article>`;
+    })
+    .join('');
+}
+
 function renderAnime() {
   const matches = filterAnime(anime, activeCategory, animeQuery);
   $('#anime-grid').innerHTML = matches.length ? matches.map((item,index) => `
@@ -171,67 +215,6 @@ $('#anime-grid').addEventListener('click', e => { const card=e.target.closest('[
 $('.filter-tabs').addEventListener('click', e => { const button=e.target.closest('[data-category]'); if(button) setCategory(button.dataset.category); });
 $('#anime-search').addEventListener('input', e => { animeQuery=e.target.value; renderAnime(); });
 
-function renderRecipe() {
-  $('#recipe-content').setAttribute('aria-labelledby',`tab-${activeRecipe.id}`);
-  $('#recipe-content').innerHTML = `<div class="recipe-meta mono"><span>${activeRecipe.code}</span><span>REUSABLE PROMPT RECIPE</span></div><h3>${activeRecipe.title}</h3><p>${activeRecipe.description}</p><div class="prompt-code"><span class="prompt-chevron">&gt;</span><p>${activeRecipe.prompt}</p></div><div class="recipe-bottom"><div class="small-tags">${activeRecipe.tags.map(tag=>`<span>${tag}</span>`).join('')}</div><button class="copy-prompt text-button">${icon('copy')} 复制配方</button></div><small class="recipe-disclaimer">我的提示词工作台 · 复制到你喜欢的 AI 工具使用，此处不发送联网请求。</small>`;
-  $('.copy-prompt').addEventListener('click', async () => { await copyText(activeRecipe.prompt); });
-}
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); notify('配方已复制，去创造点什么吧。'); }
-  catch {
-    const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(field);field.select();
-    let copied=false;try{copied=document.execCommand('copy');}catch{}field.remove();
-    if(copied){notify('配方已复制，去创造点什么吧。');return;}
-    const paragraph=$('.prompt-code p');const range=document.createRange();range.selectNodeContents(paragraph);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
-    notify('配方已选中，请按 Ctrl+C（Mac 为 ⌘C）复制。');
-  }
-}
-function selectRecipe(id, focus = false) {
-  activeRecipe = recipes.find(r=>r.id===id);
-  document.querySelectorAll('[data-recipe]').forEach(button=> { const active=button.dataset.recipe===id; button.setAttribute('aria-selected',String(active)); button.tabIndex=active?0:-1; if(active&&focus)button.focus(); });
-  renderRecipe();
-}
-$('.recipe-tabs').addEventListener('click',e=>{ const tab=e.target.closest('[data-recipe]'); if(tab) selectRecipe(tab.dataset.recipe); });
-$('.recipe-tabs').addEventListener('keydown',e=>{
-  if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
-  e.preventDefault(); const current=recipes.findIndex(r=>r.id===activeRecipe.id);
-  const next=e.key==='Home'?0:e.key==='End'?recipes.length-1:(current+(e.key==='ArrowRight'?1:-1)+recipes.length)%recipes.length;
-  selectRecipe(recipes[next].id,true);
-});
-
-function saveNotes() {
-  try { localStorage.setItem('explosion-notes',JSON.stringify(notes)); return true; }
-  catch { notify('浏览器存储不可用，灵感仅保留在本次页面中。请及时导出。'); return false; }
-}
-function renderNoteList() {
-  $('#notes-count').textContent = `${notes.length} / 50`;
-  $('#notes-list').innerHTML = notes.length ? notes.map(n=>`<article class="saved-note"><div><time>${esc(n.date)}</time><p>${esc(n.text)}</p></div><button class="icon-button delete-note" data-note-id="${esc(n.id)}" aria-label="删除这条灵感">${icon('trash')}</button></article>`).join('') : '<div class="notes-empty">还没有灵感记录。<br>任何一个「如果」，都可以从这里开始。</div>';
-  $('#export-notes').disabled = !notes.length;
-}
-function openNotes() {
-  openDialog(`<div class="notes-dialog-body"><span class="eyebrow">CAPTURE THE SPARK / LOCAL FIRST</span><h2>灵感收集器<span class="accent">.</span></h2><p class="dialog-description">只保存在这个浏览器，不上传、不联网。换设备前记得导出。</p><form id="note-form"><label for="note-input">此刻，你想到了什么？</label><textarea id="note-input" placeholder="如果，把爆裂魔法变成一行代码…" maxlength="500" required rows="4"></textarea><div class="note-form-footer"><span><span id="note-length">0</span> / 500</span><button class="button primary" type="submit">保存灵感 ${icon('arrow')}</button></div></form><div class="notes-list-header"><span class="mono">COLLECTED SPARKS <span id="notes-count"></span></span><button class="text-button" id="export-notes">${icon('download')} 导出 Markdown</button></div><div id="notes-list"></div></div>`,'notes-dialog');
-  renderNoteList();
-  $('#note-input').addEventListener('input',e=>$('#note-length').textContent=e.target.value.length);
-  $('#note-form').addEventListener('submit',e=>{
-    e.preventDefault();const input=$('#note-input'); const text=input.value.trim();
-    if(!text){input.setCustomValidity('写下一点想法再保存吧。');input.reportValidity();input.setCustomValidity('');return;}
-    if(notes.length>=50){notify('最多保留 50 条灵感，请先导出并删除旧记录。');return;}
-    notes.unshift({id:crypto.randomUUID(),text,date:new Date().toLocaleString('zh-CN',{hour12:false})});
-    const saved=saveNotes(); input.value='';$('#note-length').textContent='0';renderNoteList();if(saved)notify('灵感已保存到当前浏览器。'); input.focus();
-  });
-  $('#notes-list').addEventListener('click',e=>{
-    const button=e.target.closest('[data-note-id]');if(!button)return;
-    const index=notes.findIndex(n=>n.id===button.dataset.noteId); if(index<0)return;
-    const [deleted]=notes.splice(index,1);saveNotes();renderNoteList();
-    const toast=$('#toast');clearTimeout(toastTimer);toast.replaceChildren(document.createTextNode('灵感已删除。 '));
-    const undo=document.createElement('button');undo.textContent='撤销';undo.addEventListener('click',()=>{if(notes.length>=50){notify('空间已满，无法恢复，请先导出记录。');return;}notes.splice(index,0,deleted);saveNotes();if($('#notes-list'))renderNoteList();notify('已恢复这条灵感。');},{once:true});toast.append(undo);toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),6000);
-    $('#note-input').focus();
-  });
-  $('#export-notes').addEventListener('click',()=>{
-    const content='# Explosion Lab · 灵感收集\n\n'+notes.map(n=>`## ${n.date}\n\n${n.text}\n`).join('\n');
-    const url=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='explosion-lab-notes.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已导出灵感记录。');
-  });
-}
 document.querySelectorAll('[data-open-notes]').forEach(button=>button.addEventListener('click',openNotes));
 // 事件委托：一次监听覆盖所有卡片，包括未来从 data.js 新增的项目
 $('#project-grid').addEventListener('click', e => {
@@ -239,7 +222,7 @@ $('#project-grid').addEventListener('click', e => {
   if (card) showProject(card.dataset.project);
 });
 
-const destinations=[{title:'首页',subtitle:'代码与魔法之间',target:'#home'},{title:'开发工坊',subtitle:'项目与小工具',target:'#workshop'},{title:'AI 实验室',subtitle:'提示词配方工作台',target:'#ai-lab'},{title:'番剧宇宙',subtitle:'异世界 · 科幻 · 魔法',target:'#anime'},{title:'关于我',subtitle:'热爱与联系方式',target:'#about'},{title:'灵感收集器',subtitle:'记录与导出你的想法',action:'notes'}];
+const destinations=[{title:'首页',subtitle:'代码与魔法之间',target:'#home'},{title:'开发工坊',subtitle:'项目与小工具',target:'#workshop'},{title:'技术笔记',subtitle:'Agent 开发思路与复盘',target:'#notebook'},{title:'番剧宇宙',subtitle:'异世界 · 科幻 · 魔法',target:'#anime'},{title:'关于我',subtitle:'热爱与联系方式',target:'#about'},{title:'灵感收集器',subtitle:'记录与导出你的想法',action:'notes'}];
 function renderSearch(query='') {
   const term=query.trim().toLowerCase(); const pages=destinations.filter(d=>`${d.title} ${d.subtitle}`.toLowerCase().includes(term));const shows=filterAnime(anime,'全部',query);
   $('#global-results').innerHTML = `${pages.length?'<span class="search-group-label mono">EXPLORE / 栏目</span>':''}${pages.map(p=>`<button class="search-result" ${p.target?`data-target="${p.target}"`:`data-action="${p.action}"`}>${icon(p.action?'note':'arrow')}<span><strong>${p.title}</strong><small>${p.subtitle}</small></span>${icon('upRight')}</button>`).join('')}${shows.length?'<span class="search-group-label mono">ANIME / 番剧</span>':''}${shows.map(item=>`<button class="search-result" data-search-anime="${item.id}">${icon('spark')}<span><strong>${item.title}</strong><small>${item.tags.join(' / ')}</small></span>${icon('upRight')}</button>`).join('')}${!pages.length&&!shows.length?'<p class="search-empty" role="status">没有找到结果。试试「异世界」「AI」或「Re:Zero」。</p>':''}`;
@@ -287,8 +270,8 @@ for(const button of document.querySelectorAll('[data-contact]'))button.addEventL
 });
 $('[data-credits]').addEventListener('click',()=>openDialog(`<div class="generic-dialog"><span class="eyebrow">ARTWORK & CREDITS</span><h2>因热爱而相遇。</h2><p>这是非官方个人爱好者网站，与动画制作方无关联。</p><ul><li>惠惠角色图来自《为美好的世界献上祝福！3》官方角色页面。</li><li>番剧宣传海报来自 MyAnimeList，经 Jikan 查询作品信息。</li><li>超电磁炮使用本项目绘制的电光与学园都市概念封面。</li><li>角色和宣传图像版权归各自权利人，公开部署前请确认许可。</li></ul><a class="text-button" href="./ASSET-CREDITS.md" target="_blank" rel="noopener noreferrer">查看完整素材来源 ${icon('upRight')}</a></div>`));
 renderAnime();
-renderRecipe();
 renderProjects();
+renderNotes();
 
 const effects = initEffects();
 if (import.meta.hot) import.meta.hot.dispose(() => effects.destroy());

@@ -1,0 +1,79 @@
+/* ── 技术笔记（THE NOTEBOOK）──────────────────────────────────────────
+   用途：承接 Agent 开发相关的思路、闭环复盘与技术探索。
+   设计取向：像工程笔记本而不是博客杂志——时间在左，内容在右，
+   不加封面图、不加摘要卡片阴影，避免抢走项目区的注意力。 */
+
+.notebook-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.notebook-item {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 22px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  transition: background-color .25s;
+}
+
+/* 左侧标记：文章类型代号，竖排感觉的窄栏 */
+.note-mark {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: var(--accent);
+  padding-top: 3px;
+}
+
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+  color: var(--subtle);
+}
+
+.note-meta span {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.note-body h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.4px;
+  line-height: 1.7;
+  margin-top: 9px;
+  color: var(--paper);
+}
+
+.note-body > p {
+  font-size: 11px;
+  line-height: 1.95;
+  color: var(--muted);
+  margin-top: 8px;
+  max-width: 62ch;
+}
+
+.note-body .small-tags { margin-top: 14px; }
+
+.notebook-empty {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--subtle);
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* 只有一条时不要显得空荡：给第一行一点呼吸，但不做假的多条占位 */
+.notebook-item:only-child { padding-top: 26px; padding-bottom: 26px; }
+
+@media (max-width: 640px) {
+  .notebook-item { grid-template-columns: 1fr; gap: 10px; padding: 20px 0; }
+  .note-mark { padding-top: 0; }
+  .note-body h3 { font-size: 15px; margin-top: 7px; }
+  .note-body > p { font-size: 10px; }
+}

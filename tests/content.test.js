@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { anime, categories, recipes, projects } from '../src/data.js';
+import { anime, categories, projects, notebook } from '../src/data.js';
 import { filterAnime, escapeHTML, normalizeNotes, loadNotes } from '../src/utils.js';
 test('initial collection contains six confirmed titles',()=>assert.equal(anime.length,6));
 test('isekai selection',()=>assert.deepEqual(filterAnime(anime,'异世界').map(a=>a.id),['konosuba','rezero','mushoku']));
@@ -13,7 +13,7 @@ test('HTML escaping',()=>assert.equal(escapeHTML('<b> & "hi"'),'&lt;b&gt; &amp; 
 test('malformed records rejected and content bounded',()=>{assert.deepEqual(normalizeNotes([null,{},'x']),[]);assert.equal(normalizeNotes([{id:'1',text:'x'.repeat(700),date:'today'}])[0].text.length,500)});
 test('notes limit is 50',()=>assert.equal(normalizeNotes(Array.from({length:75},(_,i)=>({id:String(i),text:'hi',date:'today'}))).length,50));
 test('corrupt or blocked storage does not crash',()=>{assert.deepEqual(loadNotes({getItem:()=>'{bad'}),[]);assert.deepEqual(loadNotes({getItem:()=>{throw new Error('denied')}}),[])});
-test('recipes and categories valid',()=>{assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);assert.ok(recipes.every(r=>r.prompt.length>50));assert.ok(categories.includes('恋爱 / 后宫'))});
+test('categories valid and romance slot reserved',()=>{assert.ok(categories.includes('恋爱 / 后宫'))});
 
 test('fan aliases are searchable',()=>{for(const [query,id] of [['re0','rezero'],['素晴','konosuba'],['魔禁','index'],['石头门','steinsgate']])assert.equal(filterAnime(anime,'全部',query)[0].id,id)});
 
@@ -46,4 +46,25 @@ test('项目状态值都在已知集合内',()=>{
 test('站点自身只占一张卡片',()=>{
   assert.equal(projects.filter(p=>p.id==='portal').length, 1);
 });
+
+// ── 技术笔记数据契约 ──────────────────────────────────────────────
+// 这块以后会持续写 Agent 相关文章，字段缺失会让列表渲染出空行，
+// 所以在这里提前把形状固定下来。
+const NOTE_KINDS = ['essay', 'log', 'wip'];
+
+test('每条笔记都有渲染所需字段',()=>{
+  for(const note of notebook){
+    assert.ok(note.id, '缺少 id');
+    assert.ok(note.title, `${note.id} 缺少 title`);
+    assert.ok(note.summary, `${note.id} 缺少 summary`);
+    assert.ok(note.date, `${note.id} 缺少 date`);
+    assert.ok(Array.isArray(note.tags) && note.tags.length > 0, `${note.id} 需要至少一个 tag`);
+    assert.ok(NOTE_KINDS.includes(note.kind), `${note.id} 的 kind "${note.kind}" 未定义`);
+  }
+});
+
+test('笔记 id 唯一',()=>{
+  assert.equal(new Set(notebook.map(n=>n.id)).size, notebook.length);
+});
+
 

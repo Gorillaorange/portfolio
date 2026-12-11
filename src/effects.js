@@ -1,6 +1,6 @@
 import { EFFECT_LIMITS, clamp, effectBudget, hoverPose, createMote, stepMote, createBurst, advanceSparks, appendBounded } from './effects-model.js';
 
-const SURFACE = '.project-card, .anime-card, .lab-panel, .hero-art';
+const SURFACE = '.project-card, .anime-card, .hero-art';
 const MAGNET = '.hero-buttons .button, .social-links button';
 const FORM = 'input, textarea, select, label, [contenteditable], .motion-toggle, dialog';
 
@@ -281,7 +281,7 @@ export function initEffects() {
     // The flash is a local ring, never a full-screen white flash.
   }
 
-  const revealNodes = [...document.querySelectorAll('.section-heading, .project-grid, .lab-panel, .anime-toolbar, .anime-grid, .about-section')];
+  const revealNodes = [...document.querySelectorAll('.section-heading, .project-grid, .anime-toolbar, .anime-grid, .about-section')];
   let revealObserver;
   function revealEverything() {
     revealNodes.forEach(node => node.setAttribute('data-revealed', ''));
